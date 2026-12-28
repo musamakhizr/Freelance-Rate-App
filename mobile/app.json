@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Freelance Rate",
+    "slug": "freelance-rate",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#e8e3ff",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.portfolioapps.freelancerate"
+    },
+    "android": {
+      "package": "com.portfolioapps.freelancerate",
+      "adaptiveIcon": {
+        "backgroundColor": "#e8e3ff",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-sqlite"
+    ]
+  }
+}
