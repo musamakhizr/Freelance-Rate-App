@@ -1,5 +1,8 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { migrate } from '../kit/data/database';
+import { EXAMPLES } from './examples';
+
 export const DATABASE_NAME = 'freelance-rate.db';
 
 /**
@@ -29,14 +32,24 @@ const MIGRATIONS = [
    -- Invented examples, so the first screen is not empty.
    INSERT INTO plan VALUES (1, 150000, 25000, 10, 6, 40, 60, 280);
    INSERT INTO quotes (name, hours, price) VALUES ('Bakery website', 40, 104200);`,
+
+  // Since version 2 a quote knows its client, how it ended, and the hours it really took.
+  `ALTER TABLE quotes ADD COLUMN client TEXT NOT NULL DEFAULT '';
+   ALTER TABLE quotes ADD COLUMN state TEXT NOT NULL DEFAULT 'open' CHECK (state IN ('open', 'agreed', 'declined'));
+   ALTER TABLE quotes ADD COLUMN real_hours REAL CHECK (real_hours > 0);
+   -- Empty for the quotes of version 1: nobody wrote down their day.
+   ALTER TABLE quotes ADD COLUMN made_on TEXT;
+
+   -- One row while the app may hold invented examples: only after a new installation.
+   CREATE TABLE examples (id INTEGER PRIMARY KEY CHECK (id = 1));`,
 ];
 
+/** What the person has written. For backup, restore and delete. Without its one row there is no plan yet. */
+export const TABLES = ['plan', 'quotes', 'examples'];
+
 export async function prepareDatabase(db: SQLiteDatabase): Promise<void> {
-  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
-  for (let version = row?.user_version ?? 0; version < MIGRATIONS.length; version++) {
-    await db.withTransactionAsync(async () => {
-      await db.execAsync(MIGRATIONS[version]!);
-      await db.execAsync(`PRAGMA user_version = ${version + 1}`);
-    });
-  }
+  const before = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  await migrate(db, MIGRATIONS);
+  // Only a new installation gets examples. Whoever used version 1 keeps exactly what they had.
+  if (!before?.user_version) await db.withTransactionAsync(() => db.execAsync(EXAMPLES));
 }

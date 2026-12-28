@@ -1,5 +1,3 @@
-import { formatRupees } from './money';
-
 /** Whole rupees, unless it says something else. */
 export type Plan = {
   /** What you want to keep each month, after tax and costs. */
@@ -28,6 +26,9 @@ export const LIMITS: Record<keyof Plan, number> = {
   billable: 100,
   rupeesPerDollar: 100_000,
 };
+
+/** A start for somebody who has no plan yet. The two amounts are still missing. */
+export const FIRST_PLAN: Plan = { income: 0, expenses: 0, tax: 0, weeksOff: 6, hoursPerWeek: 40, billable: 60, rupeesPerDollar: 0 };
 
 const WEEKS = 52;
 const MONTHS = 12;
@@ -75,12 +76,7 @@ export function toDollars(rupees: number, rupeesPerDollar: number): string | nul
   return `$${whole}.${String(cents % 100).padStart(2, '0')}`;
 }
 
-export function quoteMessage(quote: { name: string; hours: number; price: number }, dollars: string | null): string {
-  const price = dollars ? `${formatRupees(quote.price)} (about ${dollars})` : formatRupees(quote.price);
-  return `Quote for ${quote.name}: ${price}. This covers about ${quote.hours} hours of work, with time for changes.`;
-}
-
 /** 0.1 + 0.2 is a little more than 0.3 for a computer. Without this, such dust would add a rupee. */
-function roundUp(value: number): number {
+export function roundUp(value: number): number {
   return Math.ceil(Number(value.toFixed(6)));
 }

@@ -1,4 +1,4 @@
-import { hourlyRate, limit, monthlyIncomeAt, paidHoursPerYear, planYear, projectPrice, quoteMessage, toDollars, type Plan } from '../rate';
+import { hourlyRate, limit, monthlyIncomeAt, paidHoursPerYear, planYear, projectPrice, toDollars, type Plan } from '../rate';
 
 const plan = (change: Partial<Plan> = {}): Plan => ({
   income: 150000,
@@ -61,12 +61,4 @@ test('typed numbers stay inside what makes sense', () => {
   expect(limit('tax', 150)).toBe(90);
   expect(limit('weeksOff', 80)).toBe(51);
   expect(limit('income', 150000)).toBe(150000);
-});
-
-test('the quote names the work and the price', () => {
-  const quote = { name: 'Logo design', hours: 20, price: 52100 };
-  expect(quoteMessage(quote, '$186.08')).toBe(
-    'Quote for Logo design: Rs 52,100 (about $186.08). This covers about 20 hours of work, with time for changes.',
-  );
-  expect(quoteMessage(quote, null)).toContain('Logo design: Rs 52,100.');
 });
